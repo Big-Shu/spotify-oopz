@@ -5,6 +5,17 @@ set "MUSIC_MODE=%~1"
 powershell.exe -NoProfile -STA -WindowStyle Hidden -Command "$s=[IO.File]::ReadAllText($env:MUSIC_FILE,[Text.Encoding]::UTF8); & ([scriptblock]::Create(($s -split '#PLAYER#\r?\n',2)[1]))"
 exit /b
 #PLAYER#
+if($env:MUSIC_MODE -ne 'check' -and $env:MUSIC_DETACHED -ne '1'){
+ $proc=New-Object System.Diagnostics.ProcessStartInfo
+ $proc.FileName=Join-Path $PSHOME 'powershell.exe'
+ $proc.UseShellExecute=$false
+ $proc.CreateNoWindow=$true
+ $proc.EnvironmentVariables['MUSIC_DETACHED']='1'
+ $proc.Arguments='-NoProfile -STA -Command "$s=[IO.File]::ReadAllText($env:MUSIC_FILE,[Text.Encoding]::UTF8); & ([scriptblock]::Create(($s -split ''#PLAYER#\r?\n'',2)[1]))"'
+ $child=[System.Diagnostics.Process]::Start($proc)
+ $child.Dispose()
+ return
+}
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 $exe=Join-Path $env:APPDATA 'Spotify\Spotify.exe'
